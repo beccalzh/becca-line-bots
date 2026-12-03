@@ -263,6 +263,24 @@
   .static .bub{position:relative;display:inline-block;margin:24px 26px 46px}
   .static.pond{height:auto;text-align:center;padding:20px 0}
   @media (max-width:720px){.pond{height:min(78vh,620px);border-radius:24px}.bub .lbl{font-size:12.5px}}
+
+  /* ===== 手機一頁式 ===== */
+  @media (max-width:720px){
+    .wrap{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:58px 14px 10px}
+    header{margin-bottom:4px}
+    .eyebrow{margin-bottom:6px;font-size:11.5px;padding:3px 10px}
+    h1{font-size:24px;margin-bottom:2px}
+    .sub{font-size:14px;line-height:1.5}
+    .hint-line{margin-top:0}
+    .pond{flex:1 1 auto;width:100%;height:auto;min-height:300px;max-height:560px}
+    .tap-hint{display:none}
+    .about{width:100%;margin-top:8px;padding:10px 12px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;border-radius:18px}
+    .about h2{font-size:14px;margin:0}
+    .about p{display:none}
+    .social{gap:8px}
+    .social a{min-height:40px;padding:0 12px;font-size:13px}
+    footer{margin-top:6px;font-size:11px}
+  }
   @media (prefers-reduced-motion:reduce){.fizz{display:none}}
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
@@ -498,7 +516,7 @@ syncToggle();
   const B=els.map((el,i)=>({el,x:0,y:0,vx:0,vy:0,t:Math.random()*6.28,i}));
   function size(){
     W=pond.clientWidth;H=pond.clientHeight;
-    const d=Math.round(Math.max(96,Math.min(150,Math.sqrt(W*H/B.length)*.42)));R=d/2;
+    const d=W<600?Math.round(Math.max(72,Math.min(92,Math.sqrt(W*H/B.length)*.36))):Math.round(Math.max(96,Math.min(150,Math.sqrt(W*H/B.length)*.42)));R=d/2;
     els.forEach(e=>e.style.setProperty("--d",d+"px"));
     B.forEach(b=>{b.m=Math.max(R,(b.el.querySelector(".lbl").offsetWidth||0)/2+6);});
   }
@@ -507,7 +525,7 @@ syncToggle();
     B.forEach((b,i)=>{
       const cols=W>860?3:2,rows=Math.ceil(B.length/cols),row=Math.floor(i/cols),inRow=row===rows-1?B.length-row*cols:cols;
       const cx=((i%cols)+.5)/inRow*W+(row%2?R*.5:-R*.3),cy=(row+.5)/rows*(H-30);
-      b.x=Math.min(W-b.m,Math.max(b.m,cx+(Math.random()*40-20)));b.y=Math.min(H-R-30,Math.max(R,cy+(Math.random()*40-20)));
+      b.x=Math.min(W-b.m,Math.max(b.m,cx+(Math.random()*40-20)));b.y=Math.min(H-R-38,Math.max(R,cy+(Math.random()*40-20)));
       const a=Math.random()*6.28,sp=.25+Math.random()*.3;b.vx=Math.cos(a)*sp;b.vy=Math.sin(a)*sp;
     });
   }
@@ -542,14 +560,14 @@ syncToggle();
       B.forEach(b=>{
         if(b===hover)return;
         b.t+=.012*dt;b.vx+=Math.cos(b.t*1.3+b.i)*.004*dt;b.vy+=Math.sin(b.t+b.i*2)*.004*dt;
-        const sp=Math.hypot(b.vx,b.vy),mx=.6,mn=.18;if(sp>mx){b.vx*=mx/sp;b.vy*=mx/sp}else if(sp<mn&&sp>0){b.vx*=mn/sp;b.vy*=mn/sp}
+        const sp=Math.hypot(b.vx,b.vy),mx=W<600?.38:.6,mn=W<600?.12:.18;if(sp>mx){b.vx*=mx/sp;b.vy*=mx/sp}else if(sp<mn&&sp>0){b.vx*=mn/sp;b.vy*=mn/sp}
         b.x+=b.vx*dt;b.y+=b.vy*dt;
-        const bot=H-R-30;
+        const bot=H-R-38;
         if(b.x<b.m){b.x=b.m;b.vx=Math.abs(b.vx)}if(b.x>W-b.m){b.x=W-b.m;b.vx=-Math.abs(b.vx)}
         if(b.y<R){b.y=R;b.vy=Math.abs(b.vy)}if(b.y>bot){b.y=bot;b.vy=-Math.abs(b.vy)}
       });
       for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){
-        const a=B[i],c=B[j],dx=c.x-a.x,dy=c.y-a.y,dist=Math.hypot(dx,dy)||1,min=R*2+18+40*Math.abs(dy/dist)+Math.max(0,(a.m+c.m)-R*2)*Math.abs(dx/dist);
+        const a=B[i],c=B[j],dx=c.x-a.x,dy=c.y-a.y,dist=Math.hypot(dx,dy)||1,min=R*2+(W<600?10:18)+(W<600?28:40)*Math.abs(dy/dist)+Math.max(0,(a.m+c.m)-R*2)*Math.abs(dx/dist);
         if(dist<min){const nx=dx/dist,ny=dy/dist,o=(min-dist)/2;
           if(a!==hover){a.x-=nx*o;a.y-=ny*o;}if(c!==hover){c.x+=nx*o;c.y+=ny*o;}
           const rel=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(rel<0){if(a!==hover){a.vx+=rel*nx;a.vy+=rel*ny;}if(c!==hover){c.vx-=rel*nx;c.vy-=rel*ny;}}}
