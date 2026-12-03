@@ -31,7 +31,7 @@
     --bg:#b3d3e0; --surface:#d9eaf1; --surface-2:#eaf3f7; --line:#97c0d1;
     --text:#12384a; --text-2:#23495b; --muted:#3d6274;
     --accent:#00587C; --accent-soft:rgba(0,88,124,.10); --glow:rgba(255,255,255,.5);
-    --sage:#f4c18c; --btn-text:#3a2410; --qr-bg:#fff; --shadow:0 8px 24px rgba(20,60,80,.13);
+    --sage:#f4c18c; --btn-text:#3a2410; --blob1:rgba(244,193,140,.65); --blob2:rgba(255,255,255,.7); --blob3:rgba(0,88,124,.18); --qr-bg:#fff; --shadow:0 8px 24px rgba(20,60,80,.13);
   }
   /* 深海軍藍＋琥珀橘：深色 */
   [data-theme="dark"]{
@@ -39,7 +39,7 @@
     --bg:#002147; --surface:#0a2c57; --surface-2:#0f3462; --line:#2a4d7a;
     --text:#f2f6fb; --text-2:#d3deeb; --muted:#a3b6cf;
     --accent:#a9c9ee; --accent-soft:rgba(169,201,238,.14); --glow:rgba(70,120,190,.28);
-    --sage:#B7410E; --btn-text:#fff; --qr-bg:#f2f6fb; --shadow:0 8px 24px rgba(0,8,20,.45);
+    --sage:#B7410E; --btn-text:#fff; --blob1:rgba(183,65,14,.38); --blob2:rgba(60,120,210,.35); --blob3:rgba(169,201,238,.16); --qr-bg:#f2f6fb; --shadow:0 8px 24px rgba(0,8,20,.45);
   }
   *{box-sizing:border-box}
   html,body{margin:0}
@@ -140,9 +140,141 @@
     .theme-toggle{position:absolute;top:14px}
     .join{display:none}  /* 手機上直接點按鈕加好友 */
   }
+  /* ===== 動態效果 ===== */
+  body{position:relative;overflow-x:clip}
+  .blobs{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .blobs i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.9;will-change:transform}
+  .blobs i:nth-child(1){width:520px;height:520px;background:var(--blob1);top:-160px;left:-120px;animation:drift1 22s ease-in-out infinite alternate}
+  .blobs i:nth-child(2){width:460px;height:460px;background:var(--blob2);top:20%;right:-160px;animation:drift2 26s ease-in-out infinite alternate}
+  .blobs i:nth-child(3){width:420px;height:420px;background:var(--blob3);bottom:-180px;left:30%;animation:drift3 30s ease-in-out infinite alternate}
+  @keyframes drift1{to{transform:translate(180px,120px) scale(1.15)}}
+  @keyframes drift2{to{transform:translate(-200px,90px) scale(.9)}}
+  @keyframes drift3{to{transform:translate(-140px,-160px) scale(1.2)}}
+  .wrap{position:relative;z-index:1}
+  @keyframes rise{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
+  header>*{animation:rise .7s cubic-bezier(.2,.75,.25,1) backwards}
+  header>*:nth-child(2){animation-delay:.08s}header>*:nth-child(3){animation-delay:.16s}
+  .tile{animation:rise .65s cubic-bezier(.2,.75,.25,1) backwards;animation-delay:calc(.25s + var(--i)*90ms);
+    transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--lift,0px));
+    transition:transform .25s ease,border-color .2s,box-shadow .25s;position:relative;overflow:hidden}
+  .tile:hover{--lift:-6px;box-shadow:0 18px 40px rgba(0,0,0,.22)}
+  .tile::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+    background:radial-gradient(240px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.22),transparent 60%);opacity:0;transition:opacity .25s}
+  .tile:hover::after{opacity:1}
+  .tile img,.tile .fallback{animation:bob 4.5s ease-in-out infinite;animation-delay:calc(var(--i)*-.9s)}
+  @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -7px}}
+  .about{animation:rise .7s cubic-bezier(.2,.75,.25,1) backwards;animation-delay:.7s}
+  dialog.sheet[open]{animation:pop .38s cubic-bezier(.2,.9,.3,1.15)}
+  dialog.sheet[open]::backdrop{animation:fade .3s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .sheet-in>*{animation:rise .5s cubic-bezier(.2,.75,.25,1) backwards}
+  .sheet-in>*:nth-child(2){animation-delay:.05s}.sheet-in>*:nth-child(3){animation-delay:.1s}.sheet-in>*:nth-child(4){animation-delay:.14s}
+  .sheet-in>*:nth-child(5){animation-delay:.18s}.sheet-in>*:nth-child(6){animation-delay:.22s}.sheet-in>*:nth-child(n+7){animation-delay:.26s}
+  .s-head img{animation:spin-in .6s cubic-bezier(.2,.9,.3,1.2) backwards .05s}
+  @keyframes spin-in{from{opacity:0;transform:scale(.6) rotate(-12deg)}to{opacity:1;transform:none}}
+  .btn{position:relative;overflow:hidden}
+  .btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);animation:shine 3.6s ease-in-out infinite 1s}
+  @keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+  .chips li{animation:rise .45s cubic-bezier(.2,.75,.25,1) backwards;animation-delay:calc(.25s + var(--i)*45ms)}
+  @media (max-width:720px){
+    dialog.sheet[open]{animation:up .4s cubic-bezier(.2,.9,.3,1)}
+    @keyframes up{from{transform:translateY(100%)}to{transform:none}}
+    .blobs i{filter:blur(50px)}
+  }
+
+  /* ===== 更活潑 ===== */
+  .blobs i{opacity:1}
+  .blobs i:nth-child(1){animation-duration:12s}.blobs i:nth-child(2){animation-duration:15s}.blobs i:nth-child(3){animation-duration:18s}
+  .p{position:absolute;bottom:-40px;border-radius:50%;opacity:0;animation:floatup linear infinite}
+  .p.ring{background:transparent!important;border:2px solid currentColor}
+  .p.star{border-radius:0;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+  @keyframes floatup{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.85}90%{opacity:.7}100%{transform:translateY(-110vh) rotate(260deg);opacity:0}}
+  h1 .nb:last-child{background:linear-gradient(90deg,var(--text),var(--sage),var(--accent),var(--text));background-size:300% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:rise .7s cubic-bezier(.2,.75,.25,1) backwards .08s,sheen 5s linear infinite 1s}
+  @keyframes sheen{to{background-position:300% 0}}
+  .rot-line{display:inline-flex;align-items:baseline;gap:.35em;font-size:1.08em;color:var(--text-2);font-weight:600}
+  .rot{display:inline-block;height:1.6em;overflow:hidden;vertical-align:bottom;text-align:left}
+  .rot b{display:block;height:1.6em;line-height:1.6em;color:var(--accent);animation:roll 10s cubic-bezier(.7,0,.3,1) infinite}
+  @keyframes roll{0%,15%{transform:translateY(0)}20%,35%{transform:translateY(-100%)}40%,55%{transform:translateY(-200%)}60%,75%{transform:translateY(-300%)}80%,95%{transform:translateY(-400%)}100%{transform:translateY(-500%)}}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .hint-line{display:inline-block;margin-top:4px;font-size:.92em;animation:nudge 1.8s ease-in-out infinite}
+  @keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+  .tile{animation:drop .8s cubic-bezier(.3,1.6,.5,1) backwards;animation-delay:calc(.3s + var(--i)*110ms)}
+  @keyframes drop{from{opacity:0;transform:translateY(-40px) scale(.7) rotate(calc(var(--i)*3deg - 6deg))}to{opacity:1;transform:none}}
+  .tile:hover{--lift:-10px}
+  .tile:active{scale:.95;transition:scale .08s}
+  .tile img,.tile .fallback{animation:bob 4.5s ease-in-out infinite,hop 7s ease-in-out infinite;animation-delay:calc(var(--i)*-.9s),calc(2s + var(--i)*.35s)}
+  @keyframes hop{0%,6%,100%{scale:1;rotate:0deg}2%{scale:1.14 .9;rotate:-6deg}4%{scale:.94 1.08;rotate:5deg}}
+  .tile:hover img,.tile:hover .fallback{animation:wiggle .6s ease-in-out}
+  @keyframes wiggle{0%,100%{rotate:0deg;scale:1}25%{rotate:-9deg;scale:1.08}50%{rotate:8deg;scale:1.1}75%{rotate:-4deg;scale:1.06}}
+  .tile .tag{transition:background .2s,color .2s}
+  .tile:hover .tag{background:var(--sage);color:var(--btn-text);border-color:transparent}
+  dialog.sheet[open]{animation:pop .5s cubic-bezier(.3,1.5,.5,1)}
+  .s-head img{animation:spin-in .8s cubic-bezier(.3,1.6,.5,1) backwards .05s}
+  @keyframes spin-in{from{opacity:0;transform:scale(.3) rotate(-30deg)}to{opacity:1;transform:none}}
+  .btn{animation:pulse 2.2s ease-in-out infinite 1.2s}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--sage) 55%,transparent)}50%{box-shadow:0 0 0 10px transparent}}
+  .chips li{animation:popchip .5s cubic-bezier(.3,1.6,.5,1) backwards;animation-delay:calc(.3s + var(--i)*60ms)}
+  @keyframes popchip{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+  .chips li{transition:transform .15s}.chips li:hover{transform:translateY(-3px) rotate(-2deg)}
+  .confetti{position:fixed;width:9px;height:14px;border-radius:2px;pointer-events:none;z-index:9999}
+  @media (max-width:720px){dialog.sheet[open]{animation:up .45s cubic-bezier(.3,1.3,.5,1)}}
+
+  /* ===== 泡泡池 ===== */
+  .pond{position:relative;height:clamp(440px,58vh,600px);margin:0 auto;max-width:1100px;border-radius:32px;overflow:hidden;touch-action:pan-y}
+  .bub{position:absolute;left:0;top:0;width:var(--d);height:var(--d);padding:0;border:0;background:none;cursor:pointer;
+    font-family:inherit;color:var(--text);will-change:transform;display:block}
+  .bub .orb{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 30% 26%,rgba(255,255,255,.75) 0 7%,rgba(255,255,255,.18) 18%,transparent 42%),
+      radial-gradient(circle at 70% 78%,color-mix(in srgb,var(--accent) 30%,transparent),transparent 60%),
+      color-mix(in srgb,var(--surface-2) 45%,transparent);
+    border:1.5px solid rgba(255,255,255,.55);box-shadow:inset -8px -12px 26px rgba(255,255,255,.18),inset 6px 8px 18px rgba(0,0,0,.08),0 14px 34px rgba(0,0,0,.18);
+    backdrop-filter:blur(3px);transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .3s;animation:breathe 3.6s ease-in-out infinite;animation-delay:calc(var(--i)*-.7s)}
+  .bub .orb::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    background:conic-gradient(from 0deg,transparent,rgba(255,180,220,.22),rgba(160,220,255,.22),rgba(255,240,170,.18),transparent 70%);mix-blend-mode:screen;animation:spin 9s linear infinite}
+  @keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.04,.97)}}
+  @keyframes spin{to{transform:rotate(1turn)}}
+  .bub img,.bub .fallback{width:52%;height:52%;border-radius:24%;object-fit:cover;box-shadow:0 6px 16px rgba(0,0,0,.25);position:relative;z-index:1}
+  .bub .lbl{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;font-size:13.5px;font-weight:700;
+    background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px 12px;box-shadow:var(--shadow);transition:background .2s,color .2s}
+  .bub:hover .orb,.bub:focus-visible .orb,.bub.on .orb{transform:scale(1.14);animation-play-state:paused;box-shadow:inset -8px -12px 26px rgba(255,255,255,.22),0 0 0 6px color-mix(in srgb,var(--sage) 35%,transparent),0 20px 44px rgba(0,0,0,.25)}
+  .bub:hover .lbl,.bub.on .lbl{background:var(--sage);color:var(--btn-text);border-color:transparent}
+  .bub:focus-visible{outline:none}.bub:focus-visible .orb{outline:3px solid var(--accent);outline-offset:4px}
+  .bub.popin .orb{animation:bubin .9s cubic-bezier(.3,1.6,.5,1) backwards,breathe 3.6s ease-in-out infinite .9s;animation-delay:calc(.25s + var(--i)*120ms),calc(1.2s + var(--i)*-.7s)}
+  @keyframes bubin{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+  .peek{position:absolute;left:0;top:0;z-index:5;width:270px;padding:16px 16px 14px;border-radius:20px;background:var(--surface-2);border:1px solid var(--line);
+    box-shadow:0 20px 50px rgba(0,0,0,.28);pointer-events:none;opacity:0;transform:translateY(8px) scale(.94);transition:opacity .18s,transform .22s cubic-bezier(.3,1.5,.5,1)}
+  .peek.show{opacity:1;transform:none}
+  .peek .ph{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+  .peek .ph img,.peek .ph .fallback{width:46px;height:46px;border-radius:12px;flex:none}
+  .peek b{display:block;font-size:16px;line-height:1.3}
+  .peek p{margin:0 0 8px;font-size:13.5px;color:var(--text-2);line-height:1.55}
+  .peek .pn{display:inline-block;font-size:12px;background:var(--accent-soft);border-radius:8px;padding:2px 8px;margin-bottom:8px}
+  .peek .go{font-size:12.5px;font-weight:700;color:var(--accent)}
+  .fizz{position:absolute;bottom:-60px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);
+    background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.7) 0 10%,transparent 34%),rgba(255,255,255,.05);
+    animation:fizz linear infinite;pointer-events:none}
+  @keyframes fizz{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}50%{transform:translate(var(--sw),-55vh)}100%{transform:translate(0,-115vh);opacity:0}}
+  .pop{position:absolute;width:var(--d);height:var(--d);border-radius:50%;border:2px solid var(--accent);pointer-events:none;animation:popring .5s ease-out forwards}
+  @keyframes popring{from{transform:scale(.9);opacity:.9}to{transform:scale(1.6);opacity:0}}
+  .tap-hint{text-align:center;color:var(--muted);font-size:13px;margin:10px 0 0}
+  .static .bub{position:relative;display:inline-block;margin:24px 26px 46px}
+  .static.pond{height:auto;text-align:center;padding:20px 0}
+  @media (max-width:720px){.pond{height:min(78vh,620px);border-radius:24px}.bub .lbl{font-size:12.5px}}
+  @media (prefers-reduced-motion:reduce){.fizz{display:none}}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    .tile{transform:none!important}
+    .rot b{transform:none!important}.rot{height:auto}.rot b:not(:first-child){display:none}
+    .p,.confetti{display:none}
+  }
+
 </style>
 </head>
 <body>
+<div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="theme-toggle" role="group" aria-label="切換主題">
   <button type="button" data-theme-set="light">☀︎ 淺色</button>
   <button type="button" data-theme-set="dark">☾ 深色</button>
@@ -151,10 +283,11 @@
   <header>
     <div class="eyebrow">LINE BOT・網頁小工具</div>
     <h1><span class="nb">好用的小幫手，</span><span class="nb">一次找齊</span></h1>
-    <p class="sub"><span class="desk-only">點一下看介紹，LINE bot 加好友就能用。</span><span class="mob-only">點一下看介紹</span></p>
+    <p class="sub"><span class="rot-line">幫你<span class="rot" aria-hidden="true"><b>練舞</b><b>認水煙口味</b><b>做名字邀請卡</b><b>找合拍的水煙店</b><b>揪團投票</b><b>練舞</b></span><span class="sr">練舞、認水煙口味、做名字邀請卡、找合拍的水煙店、揪團投票</span></span><br><span class="hint-line">戳一顆泡泡看看 👇</span></p>
   </header>
 
-  <main class="grid" id="bots"></main>
+  <main class="pond" id="bots" aria-label="小幫手們"></main>
+  <p class="tap-hint" id="tapHint">滑鼠移到泡泡上可以預覽，點一下看完整介紹</p>
   <dialog class="sheet" id="sheet" aria-labelledby="sheet-title"><div class="sheet-in" id="sheet-body"></div></dialog>
 
   <section class="about" aria-labelledby="about-title">
@@ -279,13 +412,12 @@ const iconHtml = b => b.icon
   ? `<img src="${esc(b.icon)}" alt="">`
   : `<div class="fallback" aria-hidden="true">${esc(b.name.slice(0,1))}</div>`;
 
-// 首頁：只有 logo 跟名稱
-document.getElementById("bots").innerHTML = SORTED.map(b => `
-  <button class="tile" type="button" data-open="${esc(b.id)}" aria-haspopup="dialog">
-    ${iconHtml(b)}
-    <span class="name">${esc(b.name)}</span>
-    ${b.category ? `<span class="tag">${esc(b.category)}</span>` : ""}
-  </button>`).join("");
+// 首頁：泡泡（logo＋名稱）
+const pond=document.getElementById("bots");
+pond.innerHTML = SORTED.map((b, n) => `
+  <button class="bub popin" type="button" data-open="${esc(b.id)}" aria-haspopup="dialog" aria-label="${esc(b.name)}：${esc(b.tagline)}" style="--i:${n}">
+    <span class="orb">${iconHtml(b)}</span><span class="lbl">${esc(b.name)}</span>
+  </button>`).join("") + `<div class="peek" id="peek" aria-hidden="true"></div>`;
 
 // 點進去：介紹＋加入好友
 const sheet = document.getElementById("sheet"), body = document.getElementById("sheet-body");
@@ -306,7 +438,7 @@ function detailHtml(b){
     <p class="tagline">${esc(b.tagline)}</p>
     ${b.note && !b.disabled ? `<p class="note">${esc(b.note)}</p>` : ""}
     ${action}
-    <ul class="chips">${b.features.map(([i,t]) => `<li><span aria-hidden="true">${i}</span>${esc(t)}</li>`).join("")}</ul>
+    <ul class="chips">${b.features.map(([i,t],n) => `<li style="--i:${n}"><span aria-hidden="true">${i}</span>${esc(t)}</li>`).join("")}</ul>
     ${b.links && b.links.length ? `<div class="links">${b.links.map(([t,u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("")}</div>` : ""}
     ${showQr ? `<div class="join">
       <div class="qr"><img src="${esc(b.qr)}" alt="${esc(b.name)} QR code"></div>
@@ -347,6 +479,100 @@ document.querySelectorAll("[data-theme-set]").forEach(b=>b.addEventListener("cli
   syncToggle();
 }));
 syncToggle();
+
+
+// 泡泡飄動＋碰撞
+(function(){
+  const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const fine=matchMedia("(hover:hover) and (pointer:fine)").matches;
+  const els=[...pond.querySelectorAll(".bub")], peek=document.getElementById("peek");
+  if(!fine) document.getElementById("tapHint").textContent="點一顆泡泡看完整介紹";
+  if(reduce){pond.classList.add("static");els.forEach(e=>e.style.setProperty("--d","120px"));return;}
+  // 背景小氣泡
+  for(let k=0;k<22;k++){
+    const f=document.createElement("span"),sz=8+Math.random()*30;f.className="fizz";
+    f.style.cssText=`left:${Math.random()*100}%;width:${sz}px;height:${sz}px;--sw:${(Math.random()*80-40).toFixed(0)}px;animation-duration:${10+Math.random()*14}s;animation-delay:${-Math.random()*20}s`;
+    document.querySelector(".blobs").appendChild(f);
+  }
+  let W=0,H=0,R=0,hover=null,drag=null;
+  const B=els.map((el,i)=>({el,x:0,y:0,vx:0,vy:0,t:Math.random()*6.28,i}));
+  function size(){
+    W=pond.clientWidth;H=pond.clientHeight;
+    const d=Math.round(Math.max(96,Math.min(150,Math.sqrt(W*H/B.length)*.42)));R=d/2;
+    els.forEach(e=>e.style.setProperty("--d",d+"px"));
+    B.forEach(b=>{b.m=Math.max(R,(b.el.querySelector(".lbl").offsetWidth||0)/2+6);});
+  }
+  function place(){
+    size();
+    B.forEach((b,i)=>{
+      const cols=W>860?3:2,rows=Math.ceil(B.length/cols),row=Math.floor(i/cols),inRow=row===rows-1?B.length-row*cols:cols;
+      const cx=((i%cols)+.5)/inRow*W+(row%2?R*.5:-R*.3),cy=(row+.5)/rows*(H-30);
+      b.x=Math.min(W-b.m,Math.max(b.m,cx+(Math.random()*40-20)));b.y=Math.min(H-R-30,Math.max(R,cy+(Math.random()*40-20)));
+      const a=Math.random()*6.28,sp=.25+Math.random()*.3;b.vx=Math.cos(a)*sp;b.vy=Math.sin(a)*sp;
+    });
+  }
+  place();new ResizeObserver(()=>{const oW=W,oH=H;size();if(oW&&oH)B.forEach(b=>{b.x*=W/oW;b.y*=H/oH;});}).observe(pond);
+  function showPeek(b){
+    const d=SORTED.find(x=>x.id===b.el.dataset.open);if(!d)return;
+    peek.innerHTML=`<div class="ph">${iconHtml(d)}<div><b>${esc(d.name)}</b>${d.category?`<span class="tag">${esc(d.category)}</span>`:""}</div></div><p>${esc(d.tagline)}</p>${d.note&&!d.disabled?`<span class="pn">${esc(d.note)}</span><br>`:""}<span class="go">點一下看完整介紹 →</span>`;
+    peek.classList.add("show");posPeek(b);
+  }
+  function posPeek(b){
+    const pw=peek.offsetWidth,ph=peek.offsetHeight;
+    let x=b.x+R+14,y=b.y-ph/2;if(x+pw>W-8)x=b.x-R-14-pw;
+    x=Math.max(8,Math.min(W-pw-8,x));y=Math.max(8,Math.min(H-ph-8,y));
+    peek.style.left=x+"px";peek.style.top=y+"px";
+  }
+  if(fine){
+    B.forEach(b=>{
+      b.el.addEventListener("pointerenter",()=>{hover=b;b.el.classList.add("on");showPeek(b);});
+      b.el.addEventListener("pointerleave",()=>{if(hover===b)hover=null;b.el.classList.remove("on");peek.classList.remove("show");});
+      b.el.addEventListener("focus",()=>{hover=b;b.el.classList.add("on");showPeek(b);});
+      b.el.addEventListener("blur",()=>{if(hover===b)hover=null;b.el.classList.remove("on");peek.classList.remove("show");});
+    });
+  }
+  // 點擊時泡泡「啵」一下
+  pond.addEventListener("click",e=>{const el=e.target.closest(".bub");if(!el)return;const b=B.find(x=>x.el===el);
+    const r=document.createElement("span");r.className="pop";r.style.cssText=`--d:${R*2}px;left:${b.x-R}px;top:${b.y-R}px`;pond.appendChild(r);setTimeout(()=>r.remove(),520);},true);
+  let last=performance.now();
+  function step(now){
+    const dt=Math.min(3,(now-last)/16.7);last=now;
+    const sheetOpen=document.getElementById("sheet").open;
+    if(!sheetOpen&&!document.hidden){
+      B.forEach(b=>{
+        if(b===hover)return;
+        b.t+=.012*dt;b.vx+=Math.cos(b.t*1.3+b.i)*.004*dt;b.vy+=Math.sin(b.t+b.i*2)*.004*dt;
+        const sp=Math.hypot(b.vx,b.vy),mx=.6,mn=.18;if(sp>mx){b.vx*=mx/sp;b.vy*=mx/sp}else if(sp<mn&&sp>0){b.vx*=mn/sp;b.vy*=mn/sp}
+        b.x+=b.vx*dt;b.y+=b.vy*dt;
+        const bot=H-R-30;
+        if(b.x<b.m){b.x=b.m;b.vx=Math.abs(b.vx)}if(b.x>W-b.m){b.x=W-b.m;b.vx=-Math.abs(b.vx)}
+        if(b.y<R){b.y=R;b.vy=Math.abs(b.vy)}if(b.y>bot){b.y=bot;b.vy=-Math.abs(b.vy)}
+      });
+      for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){
+        const a=B[i],c=B[j],dx=c.x-a.x,dy=c.y-a.y,dist=Math.hypot(dx,dy)||1,min=R*2+18+40*Math.abs(dy/dist)+Math.max(0,(a.m+c.m)-R*2)*Math.abs(dx/dist);
+        if(dist<min){const nx=dx/dist,ny=dy/dist,o=(min-dist)/2;
+          if(a!==hover){a.x-=nx*o;a.y-=ny*o;}if(c!==hover){c.x+=nx*o;c.y+=ny*o;}
+          const rel=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(rel<0){if(a!==hover){a.vx+=rel*nx;a.vy+=rel*ny;}if(c!==hover){c.vx-=rel*nx;c.vy-=rel*ny;}}}
+      }
+    }
+    B.forEach(b=>{b.el.style.transform=`translate(${(b.x-R).toFixed(1)}px,${(b.y-R).toFixed(1)}px)`;});
+    if(hover)posPeek(hover);
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+})();
+
+// 按「加入好友」噴彩帶
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".sheet .btn:not(.disabled)"); if(!b||matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const r=b.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2, cols=["#f4c18c","#B7410E","#a9c9ee","#00587C","#fff","#97c0d1"];
+  for(let k=0;k<28;k++){
+    const c=document.createElement("span"); c.className="confetti"; c.style.left=cx+"px"; c.style.top=cy+"px"; c.style.background=cols[k%cols.length];
+    (document.getElementById("sheet").open ? document.getElementById("sheet") : document.body).appendChild(c);
+    const ang=Math.random()*Math.PI*2, d=80+Math.random()*140;
+    c.animate([{transform:"translate(-50%,-50%) rotate(0)",opacity:1},{transform:`translate(${Math.cos(ang)*d}px,${Math.sin(ang)*d+120}px) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:900+Math.random()*500,easing:"cubic-bezier(.2,.7,.3,1)"}).onfinish=()=>c.remove();
+  }
+});
 document.getElementById("y").textContent = new Date().getFullYear();
 </script>
 </body>
