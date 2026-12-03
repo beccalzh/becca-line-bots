@@ -514,7 +514,7 @@ syncToggle();
   place();new ResizeObserver(()=>{const oW=W,oH=H;size();if(oW&&oH)B.forEach(b=>{b.x*=W/oW;b.y*=H/oH;});}).observe(pond);
   function showPeek(b){
     const d=SORTED.find(x=>x.id===b.el.dataset.open);if(!d)return;
-    peek.innerHTML=`<div class="ph">${iconHtml(d)}<div><b>${esc(d.name)}</b>${d.category?`<span class="tag">${esc(d.category)}</span>`:""}</div></div><p>${esc(d.tagline)}</p>${d.note&&!d.disabled?`<span class="pn">${esc(d.note)}</span><br>`:""}<span class="go">點開泡泡看完整介紹 →</span>`;
+    peek.innerHTML=`<div class="ph">${iconHtml(d)}<div><b>${esc(d.name)}</b>${d.category?`<span class="tag">${esc(d.category)}</span>`:""}</div></div><p>${esc(d.tagline)}</p>${d.note&&!d.disabled?`<span class="pn">${esc(d.note)}</span><br>`:""}<span class="go">點開泡泡看完整介紹</span>`;
     peek.classList.add("show");posPeek(b);
   }
   function posPeek(b){
