@@ -261,6 +261,8 @@
   @keyframes popring{from{transform:scale(.9);opacity:.9}to{transform:scale(1.6);opacity:0}}
   .tap-hint{text-align:center;color:var(--muted);font-size:13px;margin:10px 0 0}
   .static .bub{position:relative;display:inline-block;margin:24px 26px 46px}
+  .static .gbub{position:relative;display:inline-block;margin:24px 26px 46px;vertical-align:top}
+  .static .gbub .lbl{right:auto;left:50%;top:calc(100% + 6px);transform:translateX(-50%);animation:none}
   .static.pond{height:auto;text-align:center;padding:20px 0}
   @media (max-width:720px){.pond{height:min(78vh,620px);border-radius:24px}.bub .lbl{font-size:12px;padding:2px 10px;top:calc(100% + 4px)}}
 
@@ -295,12 +297,41 @@
     .social a{min-height:40px;padding:0 12px;font-size:13px}
     footer{margin-top:6px;font-size:11px}
   }
+
+  /* ===== 小遊戲泡泡 ===== */
+  .gbub{position:absolute;z-index:3;width:var(--gd);height:var(--gd);padding:0;border:0;background:none;cursor:pointer;font-family:inherit;color:var(--text)}
+  .gbub .orb{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 30% 26%,rgba(255,255,255,.85) 0 8%,transparent 36%),conic-gradient(from 200deg,#ff9ec7,#ffd166,#7ee0c3,#8ec5ff,#c9a2ff,#ff9ec7);
+    border:2px solid rgba(255,255,255,.8);box-shadow:0 12px 28px rgba(0,0,0,.22);animation:gbounce 2.4s cubic-bezier(.3,1.6,.5,1) infinite}
+  .gbub img{width:62%;height:62%;border-radius:22%;object-fit:cover;box-shadow:0 5px 12px rgba(0,0,0,.25)}
+  .gbub .lbl{position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);white-space:nowrap;font-size:13px;font-weight:700;
+    background:var(--sage);color:var(--btn-text);border-radius:999px;padding:4px 12px;box-shadow:var(--shadow);animation:gtag 2.4s ease-in-out infinite}
+  .gbub:hover .orb,.gbub:focus-visible .orb{animation:wiggle .6s ease-in-out;transform:scale(1.1)}
+  .gbub:focus-visible{outline:none}.gbub:focus-visible .orb{outline:3px solid var(--accent);outline-offset:4px}
+  @keyframes gbounce{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-10px) scale(1.04,.97)}55%{transform:translateY(0) scale(1.06,.94)}70%{transform:translateY(-3px)}}
+  @keyframes gtag{0%,100%{transform:translateY(-50%) rotate(-2deg)}50%{transform:translateY(-50%) rotate(2deg)}}
+  dialog.game{padding:0;border:0;background:transparent;width:min(440px,100%);height:min(820px,100%);max-width:100%;max-height:100%;overflow:visible}
+  dialog.game::backdrop{background:rgba(10,15,25,.7);backdrop-filter:blur(4px)}
+  dialog.game[open]{animation:pop .45s cubic-bezier(.3,1.5,.5,1);display:flex;flex-direction:column}
+  .gbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--surface-2);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;color:var(--text)}
+  .gbar b{flex:1;font-size:15px}
+  .gbar a{font-size:13px;color:var(--accent);font-weight:600;text-decoration:none;padding:8px 10px;border-radius:10px}
+  .gbar a:hover{background:var(--accent-soft)}
+  .gbar .close{position:static;width:40px;height:40px}
+  .gframe{flex:1;width:100%;border:1px solid var(--line);border-top:0;border-radius:0 0 20px 20px;background:#f47c6c;display:block}
+  @media (max-width:720px){
+    dialog.game{width:100%;height:100%;margin:0}
+    .gbar{border-radius:0;padding-top:max(8px,env(safe-area-inset-top))}
+    .gframe{border-radius:0;border:0}
+    .gbub .lbl{font-size:12px;padding:3px 10px}
+  }
   @media (prefers-reduced-motion:reduce){.fizz{display:none}}
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
     .tile{transform:none!important}
     .rot b{transform:none!important}.rot{height:auto}.rot b:not(:first-child){display:none}
     .p,.confetti{display:none}
+    .gbub{position:relative;display:inline-block;margin:10px}
   }
 
 </style>
@@ -313,13 +344,17 @@
 </div>
 <div class="wrap">
   <header>
-    <div class="eyebrow">LINE BOT・網頁小工具</div>
+    <div class="eyebrow">LINE BOT・網頁小工具・小遊戲</div>
     <h1><span class="nb">好用的小幫手，</span><span class="nb">一次找齊</span></h1>
   </header>
 
   <main class="pond" id="bots" aria-label="小幫手們"></main>
   <p class="tap-hint" id="tapHint">滑鼠移到泡泡上可以預覽，點開泡泡看完整介紹</p>
   <dialog class="sheet" id="sheet" aria-labelledby="sheet-title"><div class="sheet-in" id="sheet-body"></div></dialog>
+  <dialog class="game" id="game" aria-label="櫃子三消">
+    <div class="gbar"><b>🎮 櫃子三消</b><a href="https://beccalzh.github.io/shelf-match/" target="_blank" rel="noopener">在新分頁開</a><button class="close" type="button" data-gclose aria-label="關閉遊戲"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <iframe class="gframe" id="gframe" title="櫃子三消小遊戲" allow="autoplay; fullscreen"></iframe>
+  </dialog>
 
   <section class="about" aria-labelledby="about-title">
     <h2 id="about-title">關於我</h2>
@@ -448,7 +483,19 @@ const pond=document.getElementById("bots");
 pond.innerHTML = SORTED.map((b, n) => `
   <button class="bub popin" type="button" data-open="${esc(b.id)}" aria-haspopup="dialog" aria-label="${esc(b.name)}：${esc(b.tagline)}" style="--i:${n}">
     <span class="orb">${iconHtml(b)}</span><span class="lbl">${esc(b.name)}</span>
-  </button>`).join("") + `<div class="peek" id="peek" aria-hidden="true"></div>`;
+  </button>`).join("") + `<button class="gbub" id="gbub" type="button" aria-haspopup="dialog" aria-label="休息一下：玩小遊戲《櫃子三消》"><span class="orb"><img src="assets/shelf-match.png" alt=""></span><span class="lbl">休息一下・小遊戲</span></button><div class="peek" id="peek" aria-hidden="true"></div>`;
+
+// 小遊戲：在網站裡全螢幕玩
+const GAME={id:"shelf-match",name:"櫃子三消",category:"休閒小遊戲",icon:"assets/shelf-match.png",tagline:"把三個一樣的東西放進同一格就會消除，連續消除累積 Combo。有限時挑戰和悠閒模式。",url:"https://beccalzh.github.io/shelf-match/"};
+const game=document.getElementById("game"), gframe=document.getElementById("gframe");
+function openGame(push){
+  if(!gframe.src) gframe.src=GAME.url;
+  if(!game.open) game.showModal();
+  if(push && location.hash!=="#"+GAME.id) history.pushState(null,"","#"+GAME.id);
+}
+game.addEventListener("close",()=>{ if(location.hash==="#"+GAME.id) history.replaceState(null,"",location.pathname+location.search); });
+game.addEventListener("click",e=>{ if(e.target===game||e.target.closest("[data-gclose]")) game.close(); });
+document.getElementById("gbub").addEventListener("click",()=>openGame(true));
 
 // 點進去：介紹＋加入好友
 const sheet = document.getElementById("sheet"), body = document.getElementById("sheet-body");
@@ -490,8 +537,8 @@ function closeBot(){
 sheet.addEventListener("close", () => { if (location.hash) history.replaceState(null, "", location.pathname + location.search); });
 document.getElementById("bots").addEventListener("click", e => { const t = e.target.closest("[data-open]"); if (t) openBot(t.dataset.open, true); });
 sheet.addEventListener("click", e => { if (e.target === sheet || e.target.closest("[data-close]")) closeBot(); });
-window.addEventListener("popstate", () => { const id = location.hash.slice(1); id ? openBot(id) : closeBot(); });
-if (location.hash) openBot(decodeURIComponent(location.hash.slice(1)));
+window.addEventListener("popstate", () => { const id = location.hash.slice(1); if (id === GAME.id) { closeBot(); openGame(); return; } if (game.open) game.close(); id ? openBot(id) : closeBot(); });
+if (location.hash === "#" + GAME.id) openGame(); else if (location.hash) openBot(decodeURIComponent(location.hash.slice(1)));
 
 document.addEventListener("click", e => {
   const btn = e.target.closest("button[data-id]");
@@ -518,7 +565,7 @@ syncToggle();
   const fine=matchMedia("(hover:hover) and (pointer:fine)").matches;
   const els=[...pond.querySelectorAll(".bub")], peek=document.getElementById("peek");
   if(!fine) document.getElementById("tapHint").textContent="點一顆泡泡看完整介紹";
-  if(reduce){pond.classList.add("static");els.forEach(e=>e.style.setProperty("--d","120px"));return;}
+  if(reduce){pond.classList.add("static");els.forEach(e=>e.style.setProperty("--d","120px"));document.getElementById("gbub").style.setProperty("--gd","96px");return;}
   // 背景小氣泡
   for(let k=0;k<22;k++){
     const f=document.createElement("span"),sz=8+Math.random()*30;f.className="fizz";
@@ -526,11 +573,15 @@ syncToggle();
     document.querySelector(".blobs").appendChild(f);
   }
   let W=0,H=0,R=0,hover=null,drag=null;
+  const gb=document.getElementById("gbub"),G={x:0,y:0,r:0};
   const B=els.map((el,i)=>({el,x:0,y:0,vx:0,vy:0,t:Math.random()*6.28,i}));
   function size(){
     W=pond.clientWidth;H=pond.clientHeight;
     const d=Math.round(Math.max(96,Math.min(150,Math.sqrt(W*H/B.length)*.42)));R=d/2;
     els.forEach(e=>e.style.setProperty("--d",d+"px"));
+    const gd=Math.round(d*.72);G.r=gd/2;G.x=W-G.r-14;G.y=H-G.r-16;
+    const gl=gb.querySelector(".lbl").offsetWidth||130;G.zx=G.x-G.r-gl-22;G.zy=G.y-G.r-14;
+    gb.style.setProperty("--gd",gd+"px");gb.style.left=(G.x-G.r)+"px";gb.style.top=(G.y-G.r)+"px";
     B.forEach(b=>{b.m=Math.max(R,(b.el.querySelector(".lbl").offsetWidth||0)/2+6);});
   }
   function place(){
@@ -562,13 +613,19 @@ syncToggle();
       b.el.addEventListener("blur",()=>{if(hover===b)hover=null;b.el.classList.remove("on");peek.classList.remove("show");});
     });
   }
+  if(fine){
+    const gp={el:gb,get x(){return G.x},get y(){return G.y}};
+    gb.addEventListener("pointerenter",()=>{peek.innerHTML=`<div class="ph"><img src="${GAME.icon}" alt=""><div><b>${GAME.name}</b><span class="tag">${GAME.category}</span></div></div><p>${GAME.tagline}</p><span class="go">點開泡泡直接玩</span>`;peek.classList.add("show");
+      const pw=peek.offsetWidth,ph=peek.offsetHeight;peek.style.left=Math.max(8,G.x-G.r-14-pw)+"px";peek.style.top=Math.max(8,Math.min(H-ph-8,G.y-ph/2))+"px";});
+    gb.addEventListener("pointerleave",()=>peek.classList.remove("show"));
+  }
   // 點擊時泡泡「啵」一下
   pond.addEventListener("click",e=>{const el=e.target.closest(".bub");if(!el)return;const b=B.find(x=>x.el===el);
     const r=document.createElement("span");r.className="pop";r.style.cssText=`--d:${R*2}px;left:${b.x-R}px;top:${b.y-R}px`;pond.appendChild(r);setTimeout(()=>r.remove(),520);},true);
   let last=performance.now();
   function step(now){
     const dt=Math.min(3,(now-last)/16.7);last=now;
-    const sheetOpen=document.getElementById("sheet").open;
+    const sheetOpen=document.getElementById("sheet").open||document.getElementById("game").open;
     if(!sheetOpen&&!document.hidden){
       B.forEach(b=>{
         if(b===hover)return;
@@ -579,6 +636,8 @@ syncToggle();
         if(b.x<b.m){b.x=b.m;b.vx=Math.abs(b.vx)}if(b.x>W-b.m){b.x=W-b.m;b.vx=-Math.abs(b.vx)}
         if(b.y<R){b.y=R;b.vy=Math.abs(b.vy)}if(b.y>bot){b.y=bot;b.vy=-Math.abs(b.vy)}
       });
+      B.forEach(b=>{if(b===hover)return;const zx=G.zx,zy=G.zy,top=b.y-R,bot=b.y+R+34,lft=b.x-b.m,rgt=b.x+b.m;
+        if(rgt>zx&&bot>zy){const pl=rgt-zx,pu=bot-zy;if(pl<pu){b.x-=pl;if(b.vx>0)b.vx=-b.vx;}else{b.y-=pu;if(b.vy>0)b.vy=-b.vy;}}});
       for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){
         const a=B[i],c=B[j],dx=c.x-a.x,dy=c.y-a.y,dist=Math.hypot(dx,dy)||1,min=R*2+18+(W<600?46:40)*Math.abs(dy/dist)+Math.max(0,(a.m+c.m)-R*2)*Math.abs(dx/dist);
         if(dist<min){const nx=dx/dist,ny=dy/dist,o=(min-dist)/2;
