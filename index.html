@@ -351,9 +351,9 @@
   <main class="pond" id="bots" aria-label="小幫手們"></main>
   <p class="tap-hint" id="tapHint">滑鼠移到泡泡上可以預覽，點開泡泡看完整介紹</p>
   <dialog class="sheet" id="sheet" aria-labelledby="sheet-title"><div class="sheet-in" id="sheet-body"></div></dialog>
-  <dialog class="game" id="game" aria-label="櫃子三消">
-    <div class="gbar"><b>🎮 櫃子三消</b><a href="https://beccalzh.github.io/shelf-match/" target="_blank" rel="noopener">在新分頁開</a><button class="close" type="button" data-gclose aria-label="關閉遊戲"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <iframe class="gframe" id="gframe" title="櫃子三消小遊戲" allow="autoplay; fullscreen"></iframe>
+  <dialog class="game" id="game" aria-label="小遊戲">
+    <div class="gbar"><b>🎮 小遊戲</b><a href="https://beccalzh.github.io/mini-games/" target="_blank" rel="noopener">在新分頁開</a><button class="close" type="button" data-gclose aria-label="關閉遊戲"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <iframe class="gframe" id="gframe" title="小遊戲：櫃子三消、聽什麼牌" allow="autoplay; fullscreen"></iframe>
   </dialog>
 
   <section class="about" aria-labelledby="about-title">
@@ -483,10 +483,10 @@ const pond=document.getElementById("bots");
 pond.innerHTML = SORTED.map((b, n) => `
   <button class="bub popin" type="button" data-open="${esc(b.id)}" aria-haspopup="dialog" aria-label="${esc(b.name)}：${esc(b.tagline)}" style="--i:${n}">
     <span class="orb">${iconHtml(b)}</span><span class="lbl">${esc(b.name)}</span>
-  </button>`).join("") + `<button class="gbub" id="gbub" type="button" aria-haspopup="dialog" aria-label="休息一下：玩小遊戲《櫃子三消》"><span class="orb"><img src="assets/shelf-match.png" alt=""></span><span class="lbl">休息一下・小遊戲</span></button><div class="peek" id="peek" aria-hidden="true"></div>`;
+  </button>`).join("") + `<button class="gbub" id="gbub" type="button" aria-haspopup="dialog" aria-label="休息一下：玩小遊戲（櫃子三消、聽什麼牌）"><span class="orb"><img src="assets/shelf-match.png" alt=""></span><span class="lbl">休息一下・小遊戲</span></button><div class="peek" id="peek" aria-hidden="true"></div>`;
 
 // 小遊戲：在網站裡全螢幕玩
-const GAME={id:"shelf-match",name:"櫃子三消",category:"休閒小遊戲",icon:"assets/shelf-match.png",tagline:"把三個一樣的東西放進同一格就會消除，連續消除累積 Combo。有限時挑戰和悠閒模式。",url:"https://beccalzh.github.io/shelf-match/"};
+const GAME={id:"mini-games",name:"小遊戲",category:"休閒小遊戲",icon:"assets/shelf-match.png",tagline:"休息一下，挑一個來玩：櫃子三消（三個一樣的放同一格就消除）、聽什麼牌（看一排麻將猜聽哪些牌）。",url:"https://beccalzh.github.io/mini-games/"};
 const game=document.getElementById("game"), gframe=document.getElementById("gframe");
 function openGame(push){
   if(!gframe.src) gframe.src=GAME.url;
@@ -537,8 +537,8 @@ function closeBot(){
 sheet.addEventListener("close", () => { if (location.hash) history.replaceState(null, "", location.pathname + location.search); });
 document.getElementById("bots").addEventListener("click", e => { const t = e.target.closest("[data-open]"); if (t) openBot(t.dataset.open, true); });
 sheet.addEventListener("click", e => { if (e.target === sheet || e.target.closest("[data-close]")) closeBot(); });
-window.addEventListener("popstate", () => { const id = location.hash.slice(1); if (id === GAME.id) { closeBot(); openGame(); return; } if (game.open) game.close(); id ? openBot(id) : closeBot(); });
-if (location.hash === "#" + GAME.id) openGame(); else if (location.hash) openBot(decodeURIComponent(location.hash.slice(1)));
+window.addEventListener("popstate", () => { const id = location.hash.slice(1); if (id === GAME.id || id === "shelf-match") { closeBot(); openGame(); return; } if (game.open) game.close(); id ? openBot(id) : closeBot(); });
+if (location.hash === "#" + GAME.id || location.hash === "#shelf-match") openGame(); else if (location.hash) openBot(decodeURIComponent(location.hash.slice(1)));
 
 document.addEventListener("click", e => {
   const btn = e.target.closest("button[data-id]");
@@ -615,7 +615,7 @@ syncToggle();
   }
   if(fine){
     const gp={el:gb,get x(){return G.x},get y(){return G.y}};
-    gb.addEventListener("pointerenter",()=>{peek.innerHTML=`<div class="ph"><img src="${GAME.icon}" alt=""><div><b>${GAME.name}</b><span class="tag">${GAME.category}</span></div></div><p>${GAME.tagline}</p><span class="go">點開泡泡直接玩</span>`;peek.classList.add("show");
+    gb.addEventListener("pointerenter",()=>{peek.innerHTML=`<div class="ph"><img src="${GAME.icon}" alt=""><div><b>${GAME.name}</b><span class="tag">${GAME.category}</span></div></div><p>${GAME.tagline}</p><span class="go">點開泡泡挑一個玩</span>`;peek.classList.add("show");
       const pw=peek.offsetWidth,ph=peek.offsetHeight;peek.style.left=Math.max(8,G.x-G.r-14-pw)+"px";peek.style.top=Math.max(8,Math.min(H-ph-8,G.y-ph/2))+"px";});
     gb.addEventListener("pointerleave",()=>peek.classList.remove("show"));
   }
